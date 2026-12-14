@@ -67,22 +67,7 @@ window.AppData = (() => {
 
   const AVATAR_OPTIONS = ['🐶', '🐱', '🐰', '🐻', '🐼', '🦁', '🐸', '🐧', '🐣', '🦊', '🐵', '🐨'];
 
-  const DEFAULT_STUDENTS = [
-    {
-      id: 'student-1',
-      name: 'さくら',
-      avatar: '🐰',
-      enabledEmotionIds: ['happy', 'angry', 'cry', 'surprise', 'scared', 'shy'],
-      createdAt: Date.now()
-    },
-    {
-      id: 'student-2',
-      name: 'たろう',
-      avatar: '🐻',
-      enabledEmotionIds: ['happy', 'angry', 'cry'],
-      createdAt: Date.now() + 1
-    }
-  ];
+  const DEFAULT_STUDENTS = [];
 
   return {
     DEFAULT_EMOTIONS,

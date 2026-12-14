@@ -27,6 +27,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     btnTeacher: document.getElementById('btn-teacher'),
 
     studentGrid: document.getElementById('student-grid'),
+    studentPromptText: document.getElementById('student-prompt-text'),
+    modalRegisterStudent: document.getElementById('modal-register-student'),
+    btnCloseRegister: document.getElementById('btn-close-register'),
+    regStudentName: document.getElementById('reg-student-name'),
+    regStudentAvatars: document.getElementById('reg-student-avatars'),
+    btnSubmitRegister: document.getElementById('btn-submit-register'),
     homeStudentName: document.getElementById('home-student-name'),
     homeAlbumCount: document.getElementById('home-album-count'),
     btnGoEmotions: document.getElementById('btn-go-emotions'),
@@ -170,10 +176,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. 児童選択
   function renderStudentSelection() {
     els.studentGrid.innerHTML = '';
-    if (state.students.length === 0) {
-      els.studentGrid.innerHTML = '<p style="text-align:center;font-size:1.2rem;">「⚙ せんせいよう」から じどうを ついかしてね。</p>';
-      return;
-    }
+    els.studentPromptText.textContent = state.students.length === 0
+      ? 'まずは じぶんの なまえを とうろくしてね'
+      : 'じぶんの なまえを えらんでね';
+
     state.students.forEach(student => {
       const card = document.createElement('button');
       card.className = 'student-card';
@@ -186,6 +192,57 @@ document.addEventListener('DOMContentLoaded', async () => {
       card.addEventListener('click', () => openStudentHome(student, true));
       els.studentGrid.appendChild(card);
     });
+
+    // 「新しい児童の追加」カード
+    const addCard = document.createElement('button');
+    addCard.className = 'student-card student-card-add';
+    addCard.innerHTML = `
+      <span class="student-add-icon">＋</span>
+      <span class="student-add-label">あたらしい じどうの ついか</span>
+    `;
+    addCard.addEventListener('click', openRegisterStudentModal);
+    els.studentGrid.appendChild(addCard);
+  }
+
+  function openRegisterStudentModal() {
+    els.regStudentName.value = '';
+    els.regStudentAvatars.innerHTML = '';
+    AppData.AVATAR_OPTIONS.forEach((av, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `avatar-opt ${idx === 0 ? 'selected' : ''}`;
+      btn.textContent = av;
+      btn.addEventListener('click', () => {
+        els.regStudentAvatars.querySelectorAll('.avatar-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+      els.regStudentAvatars.appendChild(btn);
+    });
+    els.modalRegisterStudent.classList.remove('hidden');
+    els.regStudentName.focus();
+  }
+
+  async function submitRegisterStudent() {
+    const name = els.regStudentName.value.trim();
+    if (!name) {
+      alert('なまえを いれてね');
+      els.regStudentName.focus();
+      return;
+    }
+    const selectedBtn = els.regStudentAvatars.querySelector('.avatar-opt.selected');
+    const avatar = selectedBtn ? selectedBtn.textContent : AppData.AVATAR_OPTIONS[0];
+    const newStudent = {
+      id: `student-${Date.now()}`,
+      name,
+      avatar,
+      enabledEmotionIds: state.emotions.map(e => e.id),
+      createdAt: Date.now()
+    };
+
+    await AppDB.saveStudent(newStudent);
+    await reloadMasterData();
+    els.modalRegisterStudent.classList.add('hidden');
+    renderStudentSelection();
   }
 
   // 2. 児童ホーム
@@ -767,6 +824,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     els.btnShowAddEmotion.addEventListener('click', () => els.addEmotionForm.classList.remove('hidden'));
     els.btnCancelEmotion.addEventListener('click', () => els.addEmotionForm.classList.add('hidden'));
     els.btnCreateEmotion.addEventListener('click', createCustomEmotion);
+
+    els.btnCloseRegister.addEventListener('click', () => els.modalRegisterStudent.classList.add('hidden'));
+    els.btnSubmitRegister.addEventListener('click', submitRegisterStudent);
   }
 
   // ユーティリティ
