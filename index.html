@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>どんな気持ち？ - こくごか きょうざいアプリ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- 共通ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-back" class="btn-nav hidden" aria-label="もどる">
+          <span class="icon">←</span> もどる
+        </button>
+      </div>
+      <h1 id="header-title" class="header-title">どんな きもち？</h1>
+      <div class="header-right">
+        <div id="active-student-badge" class="student-badge hidden">
+          <span id="badge-avatar" class="badge-avatar"></span>
+          <span id="badge-name" class="badge-name"></span>
+        </div>
+        <button id="btn-teacher" class="btn-teacher" aria-label="せんせいよう せってい">
+          ⚙ せんせいよう
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. 児童選択画面 -->
+    <main id="screen-students" class="screen active">
+      <div class="screen-intro">
+        <p class="prompt-text">じぶんの なまえを えらんでね</p>
+      </div>
+      <div id="student-grid" class="card-grid student-grid"></div>
+    </main>
+
+    <!-- 2. 児童ホーム画面 -->
+    <main id="screen-student-home" class="screen">
+      <div class="screen-intro">
+        <p class="prompt-text"><span id="home-student-name"></span> さん、なにを する？</p>
+      </div>
+      <div class="home-actions">
+        <button id="btn-go-emotions" class="big-action-card action-primary">
+          <span class="big-action-icon">😊📷</span>
+          <span class="big-action-title">きもちを えらんで<br>しゃしんを とる</span>
+        </button>
+        <button id="btn-go-album" class="big-action-card action-secondary">
+          <span class="big-action-icon">📖✨</span>
+          <span class="big-action-title">じぶんの アルバムを<br>みる</span>
+          <span id="home-album-count" class="album-count-pill">0まい</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 3. 気持ち選択画面 -->
+    <main id="screen-emotions" class="screen">
+      <div class="screen-intro">
+        <p class="prompt-text">とうじょうじんぶつは どんな きもち だったかな？</p>
+      </div>
+      <div id="emotion-grid" class="card-grid emotion-grid"></div>
+    </main>
+
+    <!-- 4. インカメラ撮影画面 -->
+    <main id="screen-camera" class="screen">
+      <div class="camera-layout">
+        <!-- おてほんパネル -->
+        <div class="model-panel">
+          <p class="panel-label">おてほん</p>
+          <div id="camera-model-card" class="model-card">
+            <img id="camera-model-img" src="" alt="おてほんのイラスト">
+            <p id="camera-model-label" class="model-label"></p>
+          </div>
+          <p class="model-instruction">この かおの まねを<br>してみよう！</p>
+        </div>
+
+        <!-- カメラ・プレビューパネル -->
+        <div class="capture-panel">
+          <div class="video-wrapper">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <img id="captured-preview" class="hidden" alt="とったしゃしん">
+            <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+            <div id="camera-error" class="camera-error hidden">
+              <p class="error-title">カメラが つかえません</p>
+              <p id="camera-error-detail" class="error-detail">カメラの きょかを かくにんしてね</p>
+              <button id="btn-dummy-capture" class="btn-sub">イラストで れんしゅうする</button>
+            </div>
+          </div>
+
+          <!-- 撮影前コントロール -->
+          <div id="camera-controls-live" class="camera-controls">
+            <label class="timer-toggle">
+              <input type="checkbox" id="chk-timer" checked>
+              <span>3びょう タイマー</span>
+            </label>
+            <button id="btn-shutter" class="btn-shutter">
+              <span class="shutter-circle">📷</span> とる！
+            </button>
+          </div>
+
+          <!-- 撮影後コントロール -->
+          <div id="camera-controls-preview" class="camera-controls hidden">
+            <button id="btn-retake" class="btn-large btn-retry">
+              ↺ もういちど とる
+            </button>
+            <button id="btn-accept-photo" class="btn-large btn-ok">
+              ✓ これで OK！
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 5. 写真に名前をつける画面 -->
+    <main id="screen-naming" class="screen">
+      <div class="naming-layout">
+        <div class="naming-photo-box">
+          <img id="naming-photo" src="" alt="とったしゃしん">
+          <div class="naming-emotion-tag">
+            <img id="naming-emotion-img" src="" alt="">
+            <span id="naming-emotion-label"></span>
+          </div>
+        </div>
+
+        <div class="naming-input-area">
+          <p class="prompt-text-sm">この しゃしんに なまえを つけよう！</p>
+
+          <div class="name-input-row">
+            <input type="text" id="input-photo-name" class="name-input" placeholder="えらぶか、ここにかいてね" maxlength="20">
+            <button id="btn-clear-name" class="btn-clear" title="けす">✕</button>
+          </div>
+
+          <div class="word-cards-section">
+            <p class="word-cards-hint">ことばカードから えらんでも いいよ：</p>
+            <div id="word-cards-list" class="word-cards-list"></div>
+          </div>
+
+          <div class="naming-submit-row">
+            <button id="btn-save-record" class="btn-large btn-save">
+              ★ ほぞん する！
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 6. アルバム画面 -->
+    <main id="screen-album" class="screen">
+      <div id="album-filters" class="album-filters"></div>
+      <div id="album-empty" class="album-empty hidden">
+        <p>まだ しゃしんが ないよ。</p>
+        <button id="btn-album-start" class="btn-large btn-ok">きもちを えらんで とってみよう！</button>
+      </div>
+      <div id="album-grid" class="album-grid"></div>
+    </main>
+  </div>
+
+  <!-- できたね！祝福モーダル -->
+  <div id="modal-celebrate" class="modal hidden">
+    <div class="modal-card celebrate-card">
+      <div class="celebrate-badge">💮</div>
+      <h2 class="celebrate-title">できたね！</h2>
+      <p id="celebrate-name" class="celebrate-name"></p>
+      <div class="celebrate-actions">
+        <button id="btn-celebrate-album" class="btn-large btn-ok">アルバムを みる</button>
+        <button id="btn-celebrate-again" class="btn-large btn-retry">もういちど やる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- アルバム拡大モーダル -->
+  <div id="modal-record-detail" class="modal hidden">
+    <div class="modal-card detail-card">
+      <button id="btn-close-detail" class="modal-close" aria-label="とじる">✕</button>
+      <div class="detail-body">
+        <div class="detail-photo-wrap">
+          <img id="detail-photo" src="" alt="">
+          <div class="detail-emotion-pill">
+            <img id="detail-emotion-img" src="" alt="">
+            <span id="detail-emotion-label"></span>
+          </div>
+        </div>
+        <h2 id="detail-name" class="detail-name"></h2>
+        <p id="detail-date" class="detail-date"></p>
+      </div>
+      <div class="detail-actions">
+        <button id="btn-download-card" class="btn-sub btn-download">⬇ カードを がぞうで ほぞん</button>
+        <button id="btn-delete-record" class="btn-sub btn-danger">🗑 この しゃしんを けす</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 先生用管理モーダル -->
+  <div id="modal-teacher" class="modal hidden">
+    <div class="modal-card teacher-card">
+      <div class="teacher-header">
+        <h2>⚙ 先生用設定（児童・感情の管理）</h2>
+        <button id="btn-close-teacher" class="modal-close" aria-label="とじる">✕</button>
+      </div>
+
+      <div class="teacher-tabs">
+        <button class="teacher-tab active" data-tab="students">児童の管理・感情の増減</button>
+        <button class="teacher-tab" data-tab="emotions">感情イラストの追加・管理</button>
+      </div>
+
+      <!-- タブ1: 児童管理 -->
+      <div id="tab-students" class="teacher-tab-panel active">
+        <div class="teacher-split">
+          <div class="teacher-list-col">
+            <h3>児童一覧</h3>
+            <div id="teacher-student-list" class="teacher-student-list"></div>
+            <button id="btn-add-student" class="btn-sub btn-add-item">＋ あたらしい児童を追加</button>
+          </div>
+
+          <div id="teacher-student-editor" class="teacher-editor-col">
+            <h3 id="editor-title">児童を選択してください</h3>
+            <div id="editor-form" class="hidden">
+              <div class="form-group">
+                <label>なまえ（ひらがな推奨）</label>
+                <input type="text" id="edit-student-name" class="form-input" maxlength="15">
+              </div>
+              <div class="form-group">
+                <label>アイコン</label>
+                <div id="edit-student-avatars" class="avatar-picker"></div>
+              </div>
+              <div class="form-group">
+                <label>この児童に表示する感情（チェックで増減）</label>
+                <p class="form-hint">児童の実態に合わせて必要な感情だけ選べます。</p>
+                <div id="edit-student-emotions" class="emotion-checkboxes"></div>
+              </div>
+              <div class="editor-actions">
+                <button id="btn-save-student" class="btn-sub btn-primary-sm">保存する</button>
+                <button id="btn-delete-student" class="btn-sub btn-danger">この児童を削除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ2: 感情マスタ管理 -->
+      <div id="tab-emotions" class="teacher-tab-panel">
+        <div class="emotions-manage-header">
+          <p class="form-hint">基本の6種類に加えて、新しい感情イラストを追加できます。</p>
+          <button id="btn-show-add-emotion" class="btn-sub btn-add-item">＋ 新しい感情を追加</button>
+        </div>
+
+        <div id="add-emotion-form" class="add-emotion-box hidden">
+          <h4>新しい感情を追加</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>表示名（ひらがな）</label>
+              <input type="text" id="new-emotion-label" class="form-input" placeholder="例：ねむい" maxlength="10">
+            </div>
+            <div class="form-group">
+              <label>ことばカード候補（スペースや読点区切り）</label>
+              <input type="text" id="new-emotion-words" class="form-input" placeholder="例：ねむい、ふわぁ、すやすや">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>イラスト画像</label>
+              <input type="file" id="new-emotion-file" accept="image/*" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>テーマカラー</label>
+              <input type="color" id="new-emotion-color" value="#4CAF50" class="color-input">
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button id="btn-create-emotion" class="btn-sub btn-primary-sm">追加する</button>
+            <button id="btn-cancel-emotion" class="btn-sub">キャンセル</button>
+          </div>
+        </div>
+
+        <div id="teacher-emotion-list" class="teacher-emotion-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 描画用隠しCanvas -->
+  <canvas id="capture-canvas" class="hidden"></canvas>
+  <canvas id="export-canvas" class="hidden"></canvas>
+
+  <script src="js/data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
