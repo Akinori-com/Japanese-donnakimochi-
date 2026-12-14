@@ -30,7 +30,7 @@
     <!-- 1. 児童選択画面 -->
     <main id="screen-students" class="screen active">
       <div class="screen-intro">
-        <p class="prompt-text">じぶんの なまえを えらんでね</p>
+        <p id="student-prompt-text" class="prompt-text">じぶんの なまえを えらんでね</p>
       </div>
       <div id="student-grid" class="card-grid student-grid"></div>
     </main>
@@ -153,6 +153,25 @@
       </div>
       <div id="album-grid" class="album-grid"></div>
     </main>
+  </div>
+
+  <!-- 児童新規登録モーダル（子ども用） -->
+  <div id="modal-register-student" class="modal hidden">
+    <div class="modal-card register-card">
+      <button id="btn-close-register" class="modal-close" aria-label="とじる">✕</button>
+      <h2 class="register-title">あたらしい じどうの ついか</h2>
+      <div class="form-group">
+        <label class="register-label">なまえを いれてね</label>
+        <input type="text" id="reg-student-name" class="name-input" placeholder="ひらがなで かいてね" maxlength="15">
+      </div>
+      <div class="form-group">
+        <label class="register-label">すきな マークを えらんでね</label>
+        <div id="reg-student-avatars" class="avatar-picker register-avatars"></div>
+      </div>
+      <button id="btn-submit-register" class="btn-large btn-ok register-submit">
+        ✓ これで とうろく！
+      </button>
+    </div>
   </div>
 
   <!-- できたね！祝福モーダル -->
